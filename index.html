@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Arena der Wortarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: abenteuerlich, fröhlich, ermutigend – eine Trainer-Reise für einen Fünftklässler
+   IDEA: eine Reisekarte mit sechs Arenen auf dem Weg zur Liga
+   PICTURE: gezeichnete Landschaft mit Weg, Arenen in Typfarben, See und Bergen
+   COLOUR and TYPE: Himmelblau, Wiesengrün, Arena-Farben, Gold; Fredoka + Nunito
+   LAYOUT: Kopfleiste mit KP, Karte als Bild, darunter Arenen und Trophäenschrank */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ea,#111a2e);--ink:light-dark(#1f2a44,#eef1f8);--soft:light-dark(#5b6478,#aab4cc);
+--card:light-dark(#ffffff,#1b2541);--line:light-dark(#ecdcc2,#2d3a5e);
+--sky1:light-dark(#7cc8f0,#0b1630);--sky2:light-dark(#d7f0fb,#27375f);
+--stone:light-dark(#f0c08d,#8d6c50);--stoneD:light-dark(#d79a62,#654b36);--stoneL:light-dark(#ffdcb2,#a8876a);
+--roof:light-dark(#c8323c,#a3262f);--grass:light-dark(#7bbf4a,#2c5429);--grassD:light-dark(#5d9d34,#21401f);
+--water:light-dark(#3f8fd0,#1d4374);--hole:light-dark(#4a3426,#1a120c);
+--gold:#f2b705;--goldD:#c78a00;--red:#d7263d;--blue:light-dark(#1d4e89,#9cc2ff);
+--ok:light-dark(#2f8f46,#59c774);--no:light-dark(#c62f3c,#ff6b77);--mark:light-dark(#ffe58a,#6b5512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--blue);color:#fff;padding:14px 0}
+:root header{background:light-dark(#1d4e89,#0b1630)}
+.hd{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+.hud{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill svg{width:22px;height:22px}
+.fig{position:relative;aspect-ratio:1000/560;width:100%;margin-top:18px;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(60,30,0,.18)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sky1{stop-color:var(--sky1)}.sky2{stop-color:var(--sky2)}
+.stone{fill:var(--stone)}.stoneD{fill:var(--stoneD)}.stoneL{fill:var(--stoneL)}.roof{fill:var(--roof)}
+.grass{fill:var(--grass)}.grassD{fill:var(--grassD)}.water{fill:var(--water)}.hole{fill:var(--hole)}
+.st{cursor:pointer}.st.lock{cursor:not-allowed}
+.st circle.b{stroke:#fff;stroke-width:4}
+.st text{font:800 24px Nunito,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+.st .lbl{font:700 15px Nunito,sans-serif;fill:#1f2a44}
+.st .lb{fill:#fff;opacity:.92}
+.st:not(.lock):hover circle.b{transform-box:fill-box;transform-origin:center;transform:scale(1.08)}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;margin:26px 0 8px}
+.intro p{margin:0;color:var(--soft)}
+.sec{margin:34px 0}
+.sec>h2{margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;gap:14px;align-items:flex-start;min-height:44px}
+.card[disabled]{opacity:.55;cursor:not-allowed}
+.num{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 20px Nunito;color:#fff;background:var(--c,#888)}
+.card b{display:block;font-size:18px}.card small{display:block;color:var(--soft);font-size:14px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:18px}.stars i{color:var(--line);font-style:normal}
+.fin{--c:var(--goldD)}
+.tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tr{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.tr svg{width:54px;height:54px;color:var(--gold)}
+.tr.off svg{color:var(--line)}.tr.off b{color:var(--soft)}
+.tr b{display:block;font-size:15px}.tr small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:20px 0 12px}
+.back{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:700}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;background:var(--c,var(--gold));transition:width .4s}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3.5vw,34px);box-shadow:0 8px 24px rgba(60,30,0,.08)}
+.qq{font-weight:800;font-size:19px;margin:0 0 10px}
+.sent{font-family:Georgia,serif;font-size:clamp(21px,3vw,27px);margin:6px 0 20px;line-height:1.5}
+mark{background:var(--mark);color:inherit;padding:0 5px;border-radius:6px;border-bottom:3px solid var(--goldD)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt,.tok,.go,.tip{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:48px;font-weight:700;font-size:17px;transition:transform .12s}
+.opt:hover:not([disabled]),.tok:hover:not([disabled]){border-color:var(--c,var(--blue))}
+.opt.ok,.tok.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no,.tok.no{background:var(--no);border-color:var(--no);color:#fff}
+.opt[disabled]:not(.ok):not(.no){opacity:.6}
+.toks{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.tok{font-family:Georgia,serif;font-weight:400;font-size:21px;padding:8px 12px}
+.tok.on{background:var(--mark);border-color:var(--goldD)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px}
+.who{background:rgba(255,255,255,.14);border:0;color:#fff}.who:hover{background:rgba(255,255,255,.26)}.who[hidden]{display:none}
+.rep{text-align:left;margin-top:26px;border-top:2px dashed var(--line);padding-top:20px}.rep h3{margin-bottom:6px}.rep>p{color:var(--soft);margin:0 0 12px}
+.wk{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--bg);border:2px solid var(--line);border-left:8px solid var(--c);border-radius:12px;padding:10px 14px;margin:8px 0}
+.wk b{display:block}.wk small{color:var(--soft)}.meter{height:8px;width:140px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+.good{color:var(--ok);font-weight:700}
+.namebox{max-width:560px;margin:40px auto;text-align:center}.namebox p{color:var(--soft)}
+.inrow input{flex:1 1 220px;font:inherit;font-size:20px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.go{background:var(--c,var(--blue));border-color:transparent;color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;display:none}
+.fb.show{display:block}.fb.good{background:light-dark(#e3f4e7,#183324);border-left:6px solid var(--ok)}
+.fb.bad{background:light-dark(#fbe4e6,#3a1a20);border-left:6px solid var(--no)}
+.fb.hint{background:light-dark(#fff3cc,#3a3214);border-left:6px solid var(--gold)}
+.merke{background:light-dark(#eef6ff,#18264a);border-radius:14px;padding:14px 18px;margin:16px 0}
+.merke ul{margin:6px 0 0;padding-left:20px}.merke li{margin:4px 0}
+.story{font-style:italic;color:var(--soft);font-size:18px}
+.seal{width:120px;height:120px;margin:10px auto;display:block}
+.big{text-align:center}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0}
+.lt{width:58px;height:66px;border-radius:12px;background:var(--gold);color:#3a2600;display:grid;place-items:center;font:600 34px Fredoka,sans-serif;box-shadow:0 4px 0 var(--goldD)}
+.lt.q{background:var(--line);color:var(--soft);box-shadow:none}
+#toasts{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:9;max-width:calc(100vw - 28px)}
+.toast{background:#2a1d00;color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 16px;display:flex;gap:10px;align-items:center;animation:pop .45s}
+.toast svg{width:34px;height:34px;color:var(--gold);flex:none}
+@keyframes pop{from{transform:translateY(20px) scale(.9);opacity:0}}
+.pop{animation:pop .5s}
+footer{color:var(--soft);font-size:14px;padding:20px 0 40px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.rst{background:none;border:2px solid var(--line);border-radius:99px;padding:6px 14px;min-height:44px;color:var(--soft)}
+@media(max-width:700px){.intro{grid-template-columns:1fr}.st .lbl,.st .lb{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 48 48"><path fill="currentColor" d="M13 6h22v9c0 7.5-4.8 13-11 13S13 22.5 13 15zM13 9H6c0 7 3.5 11 8.5 11l-.6-3C10.8 16.6 9.4 14 9.3 12H13zM35 9h7c0 7-3.5 11-8.5 11l.6-3c3.1-.4 4.5-3 4.6-5H35zM21.5 27h5v7h-5zM14 34h20a2 2 0 0 1 2 2v4H12v-4a2 2 0 0 1 2-2z"/><path fill="#fff" opacity=".35" d="M17 9h3v9c0 3 1 5 2 6-3-1-5-3.5-5-7z"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2f9e4f"/><text x="12" y="16.2" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="11" fill="#fff">KP</text></symbol>
+  <symbol id="flame" viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></symbol>
+</svg>
+
+<header><div class="wrap hd">
+  <h1>Die Arena der Wortarten</h1>
+  <div class="hud">
+    <span class="pill" title="KP – Kraftpunkte"><svg><use href="#coin"/></svg><span id="hCoins">0</span></span>
+    <span class="pill" title="Richtige Antworten in Folge"><svg><use href="#flame"/></svg><span id="hStreak">0</span></span>
+    <span class="pill" title="Trophäen"><svg style="color:#f2b705"><use href="#cup"/></svg><span id="hTro">0/12</span></span>
+    <button class="pill who" id="hName" title="Namen ändern" hidden></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section id="home">
+  <div class="fig" id="map" role="img" aria-label="Karte mit sechs Arenen und der Liga"></div>
+  <div class="intro">
+    <p><b style="color:var(--ink)" id="greet">Werde Champion der Wortarten!</b> Sechs Arenen liegen auf deinem Weg zur Liga. In jeder wartet ein Arenaleiter mit Grammatik-Rätseln. Für jeden Sieg bekommst du einen Orden – und auf jedem Orden steht ein Buchstabe des geheimen Lösungsworts, das dir das Tor zur Liga öffnet. Sammle KP (Kraftpunkte) und Trophäen auf dem Weg!</p>
+    <p>Richtig beim ersten Versuch: 10 KP. Im zweiten Versuch: 4 KP. Jede gewonnene Arena: 20 KP Bonus. Arenen kannst du beliebig oft wiederholen, um mehr Sterne zu holen.</p>
+  </div>
+  <div class="sec"><h2>Die Arenen</h2><div class="grid" id="cards"></div></div>
+  <div class="sec"><h2>Trophäenschrank</h2><div class="tro" id="tro"></div></div>
+</section>
+
+<section id="name" hidden><div class="panel namebox pop">
+  <h2>Wie heißt du, Trainer?</h2>
+  <p>Denk dir einen Trainernamen aus. Mit diesem Namen begrüßen dich die Arenaleiter und dein Rivale.</p>
+  <form class="inrow" id="nf"><input id="nv" maxlength="16" autocomplete="off" aria-label="Dein Trainername" placeholder="z. B. Blitzmax"><button class="go">Los geht’s!</button></form>
+  <div class="fb" id="nfb" role="status"></div>
+</div></section>
+<section id="quiz" hidden></section>
+<section id="final" hidden></section>
+
+<footer><span>Grundlage: Deutschbuch-Seiten „Wortarten unterscheiden und verwenden“ (Grammatik, S. 328–333). Dein Spielstand wird nur in diesem Browser gespeichert.</span>
+<button class="rst" id="rst">Spielstand löschen</button></footer>
+</main>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const WA=['Nomen','Verb','Adjektiv','Artikel','Pronomen','Präposition'];
+const KA=['Nominativ','Genitiv','Dativ','Akkusativ'];
+const PK=['Akkusativ','Dativ','Genitiv'];
+const AR=['Ort / Richtung','Zeit','Art und Weise','Grund'];
+const TE=['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur'];
+const mc=(q,s,o,a,h,x,fixed)=>({t:'mc',q,s,o,a,h,x,fixed});
+const wa=(s,ans,h,x)=>mc('Welche Wortart ist das markierte Wort?',s,WA,WA.indexOf(ans),h,x,true);
+const ka=(s,ans,h,x)=>mc('In welchem Kasus steht das Markierte?',s,KA,KA.indexOf(ans),h,x,true);
+const pk=(w,ans,h,x)=>mc(`Welchen Kasus fordert die Präposition „${w}“?`,'',PK,PK.indexOf(ans),h,x,true);
+const ar=(s,ans,h,x)=>mc('Welche Beziehung gibt die markierte Präposition an?',s,AR,AR.indexOf(ans),h,x,true);
+const te=(s,ans,h,x)=>mc('In welchem Tempus steht der Satz?',s,TE,TE.indexOf(ans),h,x,true);
+const inp=(q,s,a,h,x)=>({t:'in',q,s,a,h,x});
+const tap=(q,s,h,x)=>({t:'tap',q,s,h,x});
+
+const STAGES=[
+{id:'pflanze',name:'Pflanzen-Arena',topic:'Wortarten erkennen',c:'#3f9b3a',pos:[110,452],letter:'V',
+ story:'Arenaleiterin Flora wartet zwischen riesigen Blättern: „Nur wer die Wortarten kennt, bekommt meinen Orden!“',
+ merke:['<b>Nomen</b>: Lebewesen, Dinge, Gefühle – großgeschrieben (Trainer, Angst)','<b>Verben</b>: Tätigkeiten, Vorgänge, Zustände (kämpfen, regnen)','<b>Adjektive</b>: Eigenschaften und Merkmale (mutig, schnell)','<b>Artikel</b> begleiten Nomen (der, die, das, ein, eine)','<b>Pronomen</b> stehen für Nomen oder zeigen Besitz (er, sie, mein, sein)','<b>Präpositionen</b> geben Beziehungen an (auf, mit, für)'],
+ qs:[
+  wa('Das *mutige* Pikachu springt auf den Felsen.','Adjektiv','Das Wort beschreibt, wie Pikachu ist.','Adjektive bezeichnen Eigenschaften und Merkmale: das mutige Pikachu.'),
+  wa('Die Trainer *kämpfen* in der Arena.','Verb','Was tun die Trainer?','Verben bezeichnen Tätigkeiten, Vorgänge und Zustände.'),
+  wa('Mia hat große *Angst* vor dem wilden Garados.','Nomen','Kannst du einen Artikel davorsetzen? die …','Angst ist ein Nomen – genauer ein Abstraktum, denn es bezeichnet ein Gefühl.'),
+  wa('*Er* gibt seinem Glurak eine Beere.','Pronomen','Das Wort steht stellvertretend für jemanden.','„er“ ist ein Personalpronomen: Es steht stellvertretend für ein Nomen.'),
+  wa('Der Pokéball liegt *auf* dem Tisch.','Präposition','Das Wort zeigt, wo der Pokéball liegt.','Präpositionen geben Beziehungen an – hier den Ort.'),
+  wa('*Ein* Taubsi landet auf dem Dach.','Artikel','Das Wort begleitet das Nomen „Taubsi“.','ein, eine, ein sind unbestimmte Artikel.'),
+  tap('Klicke alle Nomen an.','Der junge [Trainer] läuft über die [Brücke] zur [Arena].','Nomen kannst du großschreiben und mit einem Artikel verbinden.','Trainer, Brücke und Arena sind Nomen.'),
+  tap('Klicke alle Verben an.','Evoli [springt] und [quiekt] vor Freude.','Frage: Was tut Evoli?','springt und quiekt sind Verben.'),
+  wa('Das ist *mein* Pokémon.','Pronomen','Das Wort zeigt, wem das Pokémon gehört.','„mein“ ist ein Possessivpronomen: Es zeigt, wem etwas gehört.')]},
+{id:'gestein',name:'Gestein-Arena',topic:'Nomen: Konkreta, Genus, Numerus',c:'#8a6a45',pos:[310,470],letter:'L',
+ story:'In der Gestein-Arena liegen überall Felsbrocken mit Wörtern darauf. Arenaleiter Granit lässt dich nur weiter, wenn du seine Nomen sortierst.',
+ merke:['<b>Konkreta</b> bezeichnen Lebewesen und Dinge (Pokéball, Felsen), <b>Abstrakta</b> Gefühle, Gedanken und Zustände (Angst, Idee, Freude)','<b>Genus</b>: maskulin (der), feminin (die), neutral (das) – man liest es am Artikel ab','Das Genus muss nicht zum biologischen Geschlecht passen: das Mädchen','<b>Numerus</b>: Singular (der Orden) oder Plural (die Orden). Manche Nomen gibt es nur im Singular (das Glück) oder nur im Plural (die Ferien)'],
+ qs:[
+  mc('Ist das markierte Nomen ein Konkretum oder ein Abstraktum?','Der Trainer wirft den *Pokéball*.',['Konkretum','Abstraktum'],0,'Kann man es sehen und anfassen?','Konkreta bezeichnen Lebewesen und Dinge.',true),
+  mc('Ist das markierte Nomen ein Konkretum oder ein Abstraktum?','Bisasam spürt große *Freude*.',['Konkretum','Abstraktum'],1,'Kann man Freude anfassen?','Abstrakta bezeichnen Gefühle, Gedanken, Vorstellungen und Zustände: Angst, Idee, Freude.',true),
+  mc('Welches Genus hat das Nomen „Arena“?','',['maskulin','feminin','neutral'],1,'Setze den bestimmten Artikel davor.','die Arena – feminin. Das Genus liest man in der Grundform am Artikel ab.',true),
+  mc('Welches Genus hat das Nomen „Mädchen“?','',['maskulin','feminin','neutral'],2,'Achtung, Falle! Schau nur auf den Artikel.','das Mädchen – neutral. Das Genus muss nicht mit dem biologischen Geschlecht übereinstimmen.',true),
+  inp('Wie lautet der Plural von „das Ei“? Schreibe nur das Nomen.','',['eier','die eier'],'In einem Nest liegen viele …','das Ei – die Eier.'),
+  mc('Welches Nomen gibt es nur im Plural?','',['die Ferien','das Glück','die Arena','der Trainer'],0,'Kannst du „eine Ferie“ sagen?','Nur im Plural gibt es zum Beispiel die Ferien und die Leute.'),
+  mc('Welches Nomen gibt es nur im Singular?','',['die Liebe','der Orden','der Trainer','die Idee'],0,'Zu welchem Wort gibt es keine Mehrzahl?','Nur im Singular gibt es zum Beispiel das Glück und die Liebe.'),
+  tap('Hier hat jemand die Großschreibung vergessen! Klicke alle Wörter an, die großgeschrieben werden müssen.','Gestern hatte mein [freund] große [angst] vor dem wilden [garados].','Nomen werden großgeschrieben – auch Gefühle und Namen.','Freund, Angst und Garados sind Nomen und werden großgeschrieben.')]},
+{id:'wasser',name:'Wasser-Arena',topic:'Kasus: Wer? Wessen? Wem? Wen?',c:'#2a7bc4',pos:[520,420],letter:'R',
+ story:'Arenaleiterin Marina steht auf einem Floß und ruft: „Wer? Wessen? Wem? Wen?“ – Nur wer den richtigen Fall findet, kommt trocken ans andere Ufer.',
+ merke:['<b>Nominativ</b> (1. Fall) – Wer oder was? Pikachu ist berühmt.','<b>Genitiv</b> (2. Fall) – Wessen? der Orden des Trainers','<b>Dativ</b> (3. Fall) – Wem? Ich helfe dem Trainer.','<b>Akkusativ</b> (4. Fall) – Wen oder was? Ich sehe den Arenaleiter.','Die Veränderung des Kasus heißt <b>Deklination</b>.'],
+ qs:[
+  ka('*Pikachu* ist berühmt.','Nominativ','Frage: Wer ist berühmt?','Wer oder was? → Nominativ (1. Fall).'),
+  ka('Das ist der Orden *des Trainers*.','Genitiv','Frage: Wessen Orden ist das?','Wessen? → Genitiv (2. Fall).'),
+  ka('Ich helfe *dem Trainer*.','Dativ','Frage: Wem helfe ich?','Wem? → Dativ (3. Fall).'),
+  ka('Ich sehe *den Arenaleiter*.','Akkusativ','Frage: Wen sehe ich?','Wen oder was? → Akkusativ (4. Fall).'),
+  mc('Mit welcher Frage findest du den Dativ?','',['Wer oder was?','Wessen?','Wem?','Wen oder was?'],2,'Ich helfe dem Trainer. Frage: … helfe ich?','Den Dativ erfragst du mit „Wem?“.',true),
+  ka('Mia gab *ihrem Schiggy* eine Beere.','Dativ','Frage: Wem gab sie eine Beere?','Wem gab sie eine Beere? → ihrem Schiggy = Dativ.'),
+  ka('Schiggy fing *den Ball* sofort.','Akkusativ','Frage: Wen oder was fing Schiggy?','Was fing Schiggy? → den Ball = Akkusativ.'),
+  ka('*Relaxo* schlief mitten auf dem Weg.','Nominativ','Frage: Wer schlief auf dem Weg?','Wer? → Relaxo = Nominativ.'),
+  mc('Wie heißt die Veränderung des Kasus bei Nomen?','',['Deklination','Konjugation','Komparation'],0,'Konjugation gehört zu den Verben, Komparation zu den Adjektiven.','Nomen werden dekliniert, Verben konjugiert, Adjektive gesteigert (Komparation).')]},
+{id:'elektro',name:'Feuer-Arena',topic:'Artikel, Pronomen, Adjektive',c:'#e2552b',pos:[740,340],letter:'E',
+ story:'In der Feuer-Arena lodern überall Flammen. Arenaleiterin Flamma grinst: „Bei mir gilt die KöNiG-Regel – sonst wird’s heiß!“',
+ merke:['<b>KöNiG-Regel</b>: Begleiter, Pronomen und Adjektive stimmen mit dem Nomen in <b>K</b>asus, <b>N</b>umerus und <b>G</b>enus überein','Bestimmte Artikel: der, die, das – unbestimmte: ein, eine, ein','Possessivpronomen zeigen, wem etwas gehört: mein, dein, sein, ihr, unser, euer','Personalpronomen: ich, du, er/sie/es, wir, ihr, sie','<b>Komparation</b>: Positiv (schnell) – Komparativ (schneller) – Superlativ (am schnellsten)'],
+ qs:[
+  mc('Was bedeutet die KöNiG-Regel?','',['Kasus, Numerus und Genus stimmen mit dem Nomen überein','Der König steht immer am Satzanfang','Nomen, Genitiv und Großschreibung gehören zusammen'],0,'Schau auf die großen Buchstaben: K, N, G.','K = Kasus, N = Numerus, G = Genus.'),
+  mc('Welcher Begleiter ist „eine“ in „eine Trainerin“?','',['bestimmter Artikel','unbestimmter Artikel','Possessivpronomen'],1,'der, die, das sind bestimmt …','ein, eine, ein sind unbestimmte Artikel.',true),
+  inp('Setze die richtige Form von „mein“ ein:','Ich helfe ___ Freund.',['meinem'],'Wem helfe ich? Dativ, Singular, maskulin.','Ich helfe meinem Freund. Das Possessivpronomen passt sich nach der KöNiG-Regel an.'),
+  mc('Ersetze das Markierte durch ein Personalpronomen.','*Der Trainer* hilft der Arenaleiterin.',['Er','Ihn','Ihm','Sie'],0,'Wer hilft? Nominativ, Singular, maskulin.','Der Trainer → Er (Nominativ, Singular, maskulin).'),
+  mc('Ersetze das Markierte durch ein Personalpronomen.','Der Trainer hilft *der Arenaleiterin*.',['sie','ihr','ihn','ihm'],1,'Wem hilft er? Dativ, Singular, feminin.','Er hilft ihr (Dativ, Singular, feminin).'),
+  inp('Bilde den Komparativ (Vergleichsform) von „schnell“.','',['schneller'],'Pikachu ist … als Relaxo.','schnell – schneller – am schnellsten.'),
+  inp('Bilde den Superlativ (Höchstform) von „stark“.','',['am stärksten','stärksten'],'Der Superlativ beginnt mit „am …“.','stark – stärker – am stärksten.'),
+  mc('Welches Adjektiv kann man nicht sinnvoll steigern?','',['viereckig','stark','laut','klug'],0,'Kann etwas „viereckiger“ sein als etwas anderes?','Bei manchen Adjektiven ist die Steigerung nicht sinnvoll: viereckig, schriftlich, fleischlos, gelb.'),
+  inp('Setze „schnell“ in der richtigen Form ein:','Ich bewundere das ___ Pikachu.',['schnelle'],'Auch Adjektive richten sich nach der KöNiG-Regel.','das schnelle Pikachu – das Adjektiv passt sich dem Nomen an.')]},
+{id:'flug',name:'Flug-Arena',topic:'Präpositionen',c:'#5b8fd6',pos:[470,268],letter:'A',
+ story:'Die Flug-Arena schwebt hoch über dem Tal: über, unter, hinter, neben … Arenaleiterin Wolke prüft, ob du dich in der Luft zurechtfindest.',
+ merke:['Präpositionen geben Beziehungen an und sind <b>unveränderbar</b>','Arten: Ort/Richtung (unter dem Tisch), Zeit (nach einer Stunde), Art und Weise (mit viel Geschick), Grund (wegen des Regens)','<b>Akkusativ</b>: für, durch, ohne, wider, gegen','<b>Dativ</b>: aus, außer, bei, gegenüber, mit, nach, seit, von, zu','<b>Genitiv</b>: außerhalb, abseits, statt, während, wegen, trotz, dank','in, an, auf, hinter, neben, über, unter, vor, zwischen: Wohin? → Akkusativ, Wo? → Dativ'],
+ qs:[
+  pk('für','Akkusativ','für meinen Freund – Wen oder was?','für, durch, ohne, wider, gegen fordern den Akkusativ.'),
+  pk('mit','Dativ','mit dem starken Glurak – Wem?','aus, außer, bei, gegenüber, mit, nach, seit, von, zu fordern den Dativ.'),
+  pk('wegen','Genitiv','wegen des Gewitters – Wessen?','außerhalb, abseits, statt, während, wegen, trotz, dank fordern den Genitiv.'),
+  mc('Welchen Kasus hat das Markierte?','Taubsi fliegt *in den Wald*.',['Akkusativ','Dativ'],0,'Frage: Wohin fliegt Taubsi?','Wohin? → Richtung → Akkusativ.',true),
+  mc('Welchen Kasus hat das Markierte?','Taubsi sitzt *in dem Wald*.',['Akkusativ','Dativ'],1,'Frage: Wo sitzt Taubsi?','Wo? → Ort → Dativ.',true),
+  ar('Mauzi schläft *unter* dem Tisch.','Ort / Richtung','Frage: Wo schläft Mauzi?','unter dem Tisch – Beziehung des Ortes.'),
+  ar('*Nach* einer Stunde kam Mia zurück.','Zeit','Frage: Wann kam sie zurück?','nach einer Stunde – Beziehung der Zeit.'),
+  ar('*Wegen* des Regens blieb Glurak im Pokéball.','Grund','Frage: Warum blieb Glurak dort?','wegen des Regens – Beziehung des Grundes.'),
+  ar('Sie gewann den Kampf *mit* viel Geschick.','Art und Weise','Frage: Wie gewann sie?','mit viel Geschick – Beziehung der Art und Weise.'),
+  tap('Klicke alle Präpositionen an.','[Auf] dem Tisch liegt ein Beerenkuchen [für] Relaxo.','Gesucht sind die Wörter, die eine Beziehung anzeigen.','Auf und für sind Präpositionen.'),
+  mc('Was stimmt über Präpositionen?','',['Sie sind unveränderbare Wörter.','Sie werden konjugiert.','Sie werden immer großgeschrieben.'],0,'Kann man „mit“ verändern?','Präpositionen sind unveränderbare Wörter.')]},
+{id:'zeit',name:'Elektro-Arena',topic:'Verben und Tempus',c:'#d9a400',pos:[230,240],letter:'I',
+ story:'In der Elektro-Arena knistert die Luft. Arenaleiter Volt hat fünf Blitzschalter gebaut – für Vergangenheit, Gegenwart und Zukunft. Leg den richtigen Schalter um!',
+ merke:['Verben werden <b>konjugiert</b>: Person, Numerus, Tempus ändern sich','<b>Hilfsverben</b>: haben, sein, werden – alle anderen sind Vollverben','<b>Schwache</b> Verben: Präteritum mit -te (lachte), <b>starke</b> ändern den Stamm (flog)','Präsens: ich gehe · Präteritum: ich ging · Perfekt: ich bin gegangen','Plusquamperfekt: ich war gegangen · Futur: ich werde gehen','Infinitiv: fliegen · Partizip I: fliegend · Partizip II: geflogen'],
+ qs:[
+  te('Pikachu *lacht*.','Präsens','Passiert es gerade jetzt?','Präsens: Präsensstamm + Personalendung.'),
+  te('Mia *saß* lange vor ihrem Pokédex.','Präteritum','Nur ein Verb – und es ist Vergangenheit.','Präteritum – das typische Tempus beim schriftlichen Erzählen.'),
+  te('Ich *habe* mich riesig *gefreut*.','Perfekt','haben im Präsens + Partizip II','Perfekt: haben/sein im Präsens + Partizip II. Typisch für das mündliche Erzählen.'),
+  te('Vor seiner Entwicklung *hatte* Evoli ganz anders *ausgesehen*.','Plusquamperfekt','hatte = haben im Präteritum','Plusquamperfekt: haben/sein im Präteritum + Partizip II – für das, was noch früher passiert ist.'),
+  te('Ich *werde* morgen die Arena *besuchen*.','Futur','werden + Infinitiv','Futur: werden im Präsens + Infinitiv des Vollverbs.'),
+  mc('Welches Wort ist ein Hilfsverb?','',['haben','kämpfen','sagen','trainieren'],0,'Es gibt nur drei Hilfsverben.','Hilfsverben sind haben, sein und werden.'),
+  mc('fliegen – ich flog: Ist „fliegen“ ein starkes oder ein schwaches Verb?','',['stark','schwach'],0,'Ändert sich der Stamm, oder kommt -te dazu?','Starke Verben ändern im Präteritum den Stamm (fliegen – flog), schwache bekommen -te (lachen – lachte).',true),
+  inp('Wie lautet das Partizip II von „fliegen“?','',['geflogen'],'Glurak ist über das Meer …','Infinitiv: fliegen, Partizip I: fliegend, Partizip II: geflogen.'),
+  mc('Bestimme Person und Numerus:','*ihr kämpft*',['2. Person Singular','2. Person Plural','3. Person Plural','1. Person Plural'],1,'„ihr“ – das sind mehrere, die angesprochen werden.','ihr kämpft = 2. Person Plural.',true),
+  inp('Wie lautet der Infinitiv (Grundform) von „warf“?','',['werfen'],'Der Trainer will den Pokéball …','warf → werfen. Ein starkes Verb: Der Stamm ändert sich.')]}
+];
+const FINAL={pos:[650,112],word:'rivale'};
+
+const TRO=[
+ {id:'neu',n:'Neuling',d:'Den ersten Orden gewonnen',c:s=>done(s)>=1},
+ {id:'halb',n:'Halbzeit',d:'Drei Orden gesammelt',c:s=>done(s)>=3},
+ {id:'orden',n:'Ordensjäger',d:'Alle sechs Orden gesammelt',c:s=>done(s)>=6},
+ {id:'makel',n:'Makellos',d:'Eine Arena ganz ohne Fehler',c:s=>Object.values(s.st).some(x=>x.perfect)},
+ {id:'allein',n:'Ganz allein',d:'Eine Arena ohne Tipp',c:s=>Object.values(s.st).some(x=>x.noHint)},
+ {id:'blitz',n:'Blitzschnell',d:'5 Antworten in Folge richtig',c:s=>s.best>=5},
+ {id:'stopp',n:'Unaufhaltsam',d:'15 Antworten in Folge richtig',c:s=>s.best>=15},
+ {id:'beutel',n:'Kraftsammler',d:'150 KP gesammelt',c:s=>s.coins>=150},
+ {id:'hort',n:'Kraftpaket',d:'500 KP gesammelt',c:s=>s.coins>=500},
+ {id:'training',n:'Fleißig trainiert',d:'Eine Arena zweimal gespielt',c:s=>Object.values(s.st).some(x=>x.plays>=2)},
+ {id:'raetsel',n:'Rätselmeister',d:'Das Lösungswort gefunden',c:s=>s.solved},
+ {id:'champ',n:'Champion',d:'Alle Arenen fehlerfrei',c:s=>STAGES.every(g=>s.st[g.id]&&s.st[g.id].perfect)}
+];
+
+const KEY='wortreise-v1';
+const fresh=()=>({coins:0,streak:0,best:0,st:{},tr:{},solved:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function done(s){return STAGES.filter(g=>s.st[g.id]&&s.st[g.id].done).length}
+const open=i=>i===0||!!(S.st[STAGES[i-1].id]&&S.st[STAGES[i-1].id].done);
+const $=id=>document.getElementById(id);
+const marked=s=>s.replace(/\*([^*]+)\*/g,'<mark>$1</mark>');
+const cupSvg='<svg><use href="#cup"/></svg>';
+
+function tree(x,y,k=1){return `<g><rect x="${x-3*k}" y="${y}" width="${6*k}" height="${16*k}" fill="#6b4a2c"/><circle cx="${x}" cy="${y-4*k}" r="${16*k}" class="grassD"/><circle cx="${x-5*k}" cy="${y-9*k}" r="${7*k}" class="grass" opacity=".8"/></g>`}
+function arena(x,y,c){return `<g><rect x="${x-46}" y="${y-58}" width="92" height="52" rx="6" class="stone"/><rect x="${x-46}" y="${y-58}" width="92" height="8" class="stoneD"/><path d="M${x-50} ${y-56}a50 34 0 0 1 100 0z" fill="${c}"/><path d="M${x-50} ${y-56}a50 34 0 0 1 40 -28 a50 40 0 0 0 -22 28z" fill="#fff" opacity=".25"/><circle cx="${x}" cy="${y-74}" r="8" fill="#fff" opacity=".9"/></g>`}
+function castle(){
+ const th=document.documentElement.dataset.theme,night=th==='dark'||(!th&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const pts=STAGES.map(g=>g.pos).concat([FINAL.pos]);
+ let s=`<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky1"/><stop offset="1" class="sky2"/></linearGradient></defs>
+ <rect width="1000" height="560" fill="url(#sk)"/>
+ <circle cx="110" cy="80" r="38" fill="${night?'#f4f1dc':'#ffe27a'}"/>
+ ${night?[[300,60],[420,30],[880,50],[960,120],[200,150],[560,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join(''):'<g fill="#fff" opacity=".85"><ellipse cx="300" cy="70" rx="64" ry="18"/><ellipse cx="338" cy="58" rx="38" ry="20"/><ellipse cx="880" cy="60" rx="56" ry="15"/></g>'}
+ <path d="M330 230L470 90L560 170L650 70L800 220L900 140L1000 220V300H330z" fill="${night?'#3a4870':'#9db4cf'}"/>
+ <path d="M650 70L690 110L670 108L650 120L630 104z" fill="#fff" opacity=".85"/><path d="M470 90L500 120L470 114L450 112z" fill="#fff" opacity=".85"/>
+ <path class="grassD" d="M0 250Q200 190 420 240T800 200T1000 230V560H0z"/>
+ <path class="grass" d="M0 330Q260 280 520 330T1000 300V560H0z"/>
+ <ellipse class="water" cx="850" cy="470" rx="170" ry="56"/><ellipse cx="830" cy="460" rx="90" ry="14" fill="#fff" opacity=".2"/>
+ <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${night?'#7d6a4c':'#e8cf9a'}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+ ${[[40,380],[60,250],[380,520],[600,500],[960,330],[880,280],[160,340],[330,330],[620,230],[560,360],[40,520],[250,520]].map(([x,y],i)=>tree(x,y,i%3?1:1.3)).join('')}
+ ${[[200,500],[420,470],[640,420],[690,470],[150,520]].map(([x,y])=>`<path d="M${x} ${y}l6-18 4 18 5-22 4 22 6-16 3 16z" class="grassD"/>`).join('')}
+ <path d="M${FINAL.pos[0]-80} ${FINAL.pos[1]+40}h160l-10-60h-140z" class="stone"/><path d="M${FINAL.pos[0]-90} ${FINAL.pos[1]-20}L${FINAL.pos[0]} ${FINAL.pos[1]-70}L${FINAL.pos[0]+90} ${FINAL.pos[1]-20}z" class="roof"/>
+ ${[-52,-20,12,44].map(d=>`<rect x="${FINAL.pos[0]+d}" y="${FINAL.pos[1]-18}" width="10" height="56" class="stoneL"/>`).join('')}
+ <line x1="${FINAL.pos[0]}" y1="${FINAL.pos[1]-70}" x2="${FINAL.pos[0]}" y2="${FINAL.pos[1]-100}" stroke="#5a4030" stroke-width="3"/><path d="M${FINAL.pos[0]+2} ${FINAL.pos[1]-99}h30l-7 7 7 7h-30z" fill="var(--gold)"/>
+ ${STAGES.map(g=>arena(g.pos[0],g.pos[1],g.c)).join('')}
+ <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8"/>`;
+ STAGES.forEach((g,i)=>{const ok=S.st[g.id]&&S.st[g.id].done,op=open(i),[x,y]=g.pos,lw=g.name.length*8+22,lx=x>700?x-lw-34:x+34;
+  s+=`<g class="st${op?'':' lock'}" data-i="${i}" tabindex="0" role="button" aria-label="Arena ${i+1}: ${g.name}${op?'':' (gesperrt)'}">
+  <circle class="b" cx="${x}" cy="${y}" r="25" fill="${ok?'var(--gold)':op?g.c:'#8a8f9c'}"/>
+  <text x="${x}" y="${y+1}">${ok?g.letter:op?i+1:'✕'}</text>
+  <rect class="lb" x="${lx}" y="${y-14}" width="${lw}" height="28" rx="14"/><text class="lbl" x="${lx+lw/2}" y="${y+1}">${g.name}</text></g>`});
+ const fo=done(S)===6,[fx,fy]=FINAL.pos;
+ s+=`<g class="st${fo?'':' lock'}" data-i="f" tabindex="0" role="button" aria-label="Die Liga${fo?'':' (gesperrt)'}"><circle class="b" cx="${fx}" cy="${fy+20}" r="25" fill="${S.solved?'var(--gold)':fo?'#c8323c':'#8a8f9c'}"/><text x="${fx}" y="${fy+21}">★</text>
+ <rect class="lb" x="${fx+100}" y="${fy+6}" width="90" height="28" rx="14"/><text class="lbl" x="${fx+145}" y="${fy+21}">Die Liga</text></g></svg>`;
+ return s;
+}
+function renderHome(){
+ $('map').innerHTML=castle();
+ $('cards').innerHTML=STAGES.map((g,i)=>{const st=S.st[g.id]||{},op=open(i),n=st.stars||0;
+  return `<button class="card" data-i="${i}" style="--c:${g.c}" ${op?'':'disabled'}><span class="num">${st.done?g.letter:i+1}</span><span><b>${g.name}</b><small>${g.topic} · ${g.qs.length} Rätsel</small><span class="stars" aria-label="${n} von 3 Sternen">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>${op?'':'<small>Erst die vorige Arena gewinnen</small>'}</span></button>`}).join('')+
+  `<button class="card fin" data-i="f" ${done(S)===6?'':'disabled'}><span class="num">?</span><span><b>Die Liga</b><small>Das Lösungsrätsel – öffnet sich mit allen sechs Orden</small>${S.solved?'<small style="color:var(--ok);font-weight:800">Geöffnet!</small>':''}</span></button>`;
+ $('tro').innerHTML=TRO.map(t=>{const on=!!S.tr[t.id];return `<div class="tr${on?'':' off'}">${cupSvg}<b>${on?t.n:'???'}</b><small>${t.d}</small></div>`}).join('');
+ hud();
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const nm=()=>esc(S.name||'Trainer');
+function hud(){const h=$('hName');h.hidden=!S.name;h.textContent=S.name?'Trainer: '+S.name:'';$('greet').textContent=S.name?`Willkommen, ${S.name}! Werde Champion der Wortarten!`:'Werde Champion der Wortarten!';$('hCoins').textContent=S.coins;$('hStreak').textContent=S.streak;$('hTro').textContent=Object.keys(S.tr).length+'/'+TRO.length}
+function show(v){for(const id of ['name','home','quiz','final'])$(id).hidden=id!==v;if(v==='home')renderHome();scrollTo({top:0})}
+function toast(t){const d=document.createElement('div');d.className='toast';d.innerHTML=`${cupSvg}<span><b>Neue Trophäe!</b><br>${t.n} – ${t.d}</span>`;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3800)}
+function checkTro(){TRO.forEach(t=>{if(!S.tr[t.id]&&t.c(S)){S.tr[t.id]=Date.now();toast(t)}});save();hud()}
+
+/* ---------- Arena ---------- */
+let R=null;
+function stageIntro(i){const g=STAGES[i];
+ $('quiz').innerHTML=`<div class="qbar"><button class="back" data-a="home">← Zur Karte</button><span class="pill" style="background:var(--card);border:2px solid var(--line)"><svg><use href="#coin"/></svg>${S.coins}</span></div>
+ <div class="panel" style="--c:${g.c}"><h2>Arena ${i+1}: ${g.name}</h2><p class="story">${g.story}</p>
+ <div class="merke"><b>Merke dir, bevor du losgehst:</b><ul>${g.merke.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+ <div class="acts"><span></span><button class="go" data-a="start" data-i="${i}">Los geht’s – ${g.qs.length} Rätsel</button></div></div>`;
+ show('quiz');
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(i,only){R={i,k:0,mis:0,hint:false,gain:0,res:{},practice:!!only,idx:only||STAGES[i].qs.map((_,j)=>j)};if($('quiz').hidden)show('quiz');renderQ()}
+function renderQ(){const g=STAGES[R.i],q=g.qs[R.idx[R.k]],N=R.idx.length;R.tries=0;R.solved=false;R.q=q;
+ let body='';
+ if(q.t==='mc'){const ord=q.fixed?q.o.map((_,j)=>j):shuffle(q.o.map((_,j)=>j));body=`<div class="opts">${ord.map(j=>`<button class="opt" data-o="${j}">${q.o[j]}</button>`).join('')}</div>`}
+ if(q.t==='in')body=`<form class="inrow" id="inf"><input id="inv" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="go">Prüfen</button></form>`;
+ if(q.t==='tap'){R.toks=q.s.split(' ').map(w=>({w:w.replace(/[\[\]]/g,''),c:w.includes('[')}));body=`<div class="toks">${R.toks.map((t,j)=>`<button class="tok" data-t="${j}" aria-pressed="false">${t.w}</button>`).join('')}</div><button class="go" data-a="check">Prüfen</button>`}
+ $('quiz').innerHTML=`<div class="qbar"><button class="back" data-a="home">← Zur Karte</button><b>${g.name}${R.practice?' · Training':''} · Rätsel ${R.k+1} von ${N}</b><span class="pill" style="background:var(--card);border:2px solid var(--line)"><svg><use href="#coin"/></svg><span id="qc">${S.coins}</span></span></div>
+ <div class="prog" style="--c:${g.c}"><i style="width:${R.k/N*100}%"></i></div>
+ <div class="panel pop" style="--c:${g.c}"><p class="qq">${q.q}</p>${q.s&&q.t!=='tap'?`<p class="sent">${marked(q.s)}</p>`:''}${body}
+ <div class="fb" id="fb" role="status"></div>
+ <div class="acts"><button class="tip" data-a="tip">Tipp anzeigen</button><button class="go" data-a="next" id="nx" hidden>${R.k+1<N?'Weiter →':R.practice?'Training beenden':'Arena abschließen'}</button></div></div>`;
+ const iv=$('inv');if(iv)iv.focus();
+}
+function fb(cls,html){const f=$('fb');f.className='fb show '+cls;f.innerHTML=html}
+function right(){R.res[R.idx[R.k]]=R.tries===0?0:1;R.solved=true;const c=R.tries===0?10:4;S.coins+=c;R.gain+=c;
+ if(R.tries===0){S.streak++;S.best=Math.max(S.best,S.streak)}
+ fb('good',`<b>Richtig, ${nm()}! +${c} KP.</b> ${R.q.x}`);finishQ()}
+function finishQ(){R.solved=true;document.querySelectorAll('#quiz .opt,#quiz .tok,#quiz .inrow input,#quiz .inrow button,[data-a=check]').forEach(b=>b.disabled=true);
+ $('nx').hidden=false;$('nx').focus();const qc=$('qc');if(qc)qc.textContent=S.coins;checkTro()}
+function wrong(extra){R.tries++;R.mis++;S.streak=0;hud();
+ if(R.q.t!=='mc'&&R.tries>=2){reveal();return}
+ fb('bad',`<b>Noch nicht ganz.</b> ${extra||''} Tipp: ${R.q.h}`)}
+function reveal(){R.res[R.idx[R.k]]=2;const q=R.q;let a='';
+ if(q.t==='in')a=`Richtig wäre: <b>${q.a[0]}</b>.`;
+ if(q.t==='tap'){document.querySelectorAll('#quiz .tok').forEach((b,j)=>{b.classList.remove('no','on');if(R.toks[j].c)b.classList.add('ok')});a='Die richtigen Wörter sind grün markiert.'}
+ fb('bad',`<b>Diesmal leider keine KP.</b> ${a} ${q.x}`);finishQ()}
+const norm=v=>v.trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!]+$/,'');
+function finishStage(){const g=STAGES[R.i],st=S.st[g.id]||{plays:0,stars:0};
+ const first=!st.done,stars=R.mis===0?3:R.mis<=3?2:1;
+ st.done=true;st.plays=(st.plays||0)+1;st.stars=Math.max(st.stars||0,stars);if(R.mis===0)st.perfect=true;if(!R.hint)st.noHint=true;
+ S.st[g.id]=st;S.qm=S.qm||{};S.qm[g.id]=R.res;S.coins+=20;R.gain+=20;save();checkTro();
+ const all=done(S)===6;
+ $('quiz').innerHTML=`<div class="panel big pop" style="--c:${g.c};margin-top:24px">
+ <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--red)"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 5"/><text x="60" y="64" text-anchor="middle" dominant-baseline="middle" font-family="Fredoka,sans-serif" font-size="56" fill="#fff">${g.letter}</text></svg>
+ <h2>${g.name} gewonnen!</h2><p><b>Klasse gemacht, ${nm()}!</b></p>
+ <p class="stars" style="font-size:34px" aria-label="${stars} von 3 Sternen">${'★'.repeat(stars)}<i>${'★'.repeat(3-stars)}</i></p>
+ <p>${R.mis===0?'Kein einziger Fehler – großartig!':`${R.mis} Fehler – ${stars===2?'stark gemacht!':'du hast durchgehalten! Willst du es noch einmal versuchen?'}`}<br>Du hast <b>${R.gain} KP</b> gesammelt (inklusive 20 Bonus).</p>
+ <p>${first?`Du bekommst den Orden der ${g.name}. Darauf steht der Buchstabe <b>${g.letter}</b>. Merke ihn dir für die Liga!`:`Dein Orden zeigt den Buchstaben <b>${g.letter}</b>.`}</p>
+ ${report([R.i],'Das solltest du in dieser Arena noch üben')}
+ <div class="acts" style="justify-content:center"><button class="back" data-a="again" data-i="${R.i}">Nochmal spielen</button>${all?'<button class="go" data-a="final">Zur Liga →</button>':'<button class="go" data-a="home">Zur Karte</button>'}</div></div>`;
+ scrollTo({top:0});
+}
+
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='home')return show('home');
+ if(a==='start'||a==='again'){start(+b.dataset.i);return}
+ if(a==='train'){train(b);return}
+ if(a==='final')return showFinal();
+ if(a==='tip'){R.hint=true;if(!R.solved)fb('hint',`<b>Tipp:</b> ${R.q.h}`);return}
+ if(a==='next'){R.k++;R.k>=R.idx.length?(R.practice?finishPractice():finishStage()):renderQ();return}
+ if(R.solved)return;
+ if(b.classList.contains('opt')){if(+b.dataset.o===R.q.a){b.classList.add('ok');right()}else{b.classList.add('no');b.disabled=true;wrong()}return}
+ if(b.classList.contains('tok')){b.classList.remove('no');b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));return}
+ if(a==='check'){const bs=[...document.querySelectorAll('#quiz .tok')];let bad=0,miss=0;
+  bs.forEach((t,j)=>{const on=t.classList.contains('on');if(on&&!R.toks[j].c){bad++;t.classList.add('no');t.classList.remove('on')}if(!on&&R.toks[j].c)miss++});
+  if(!bad&&!miss){bs.forEach((t,j)=>{if(R.toks[j].c){t.classList.remove('on');t.classList.add('ok')}});right()}
+  else wrong(`${bad?bad+' Wort'+(bad>1?'e':'')+' falsch markiert (rot). ':''}${miss?'Es fehl'+(miss>1?'en noch '+miss+' Wörter.':'t noch ein Wort.'):''}`)}
+});
+$('quiz').addEventListener('submit',e=>{e.preventDefault();if(R.solved)return;const v=norm($('inv').value);if(!v)return;
+ if(R.q.a.includes(v))right();else{wrong();if(!R.solved){$('inv').select()}}});
+
+const TAGS={
+ pflanze:['Adjektive erkennen','Verben erkennen','Nomen erkennen','Pronomen erkennen','Präpositionen erkennen','Artikel erkennen','Nomen erkennen','Verben erkennen','Pronomen erkennen'],
+ gestein:['Konkreta und Abstrakta','Konkreta und Abstrakta','Genus (grammatisches Geschlecht)','Genus (grammatisches Geschlecht)','Plural bilden','Singular und Plural','Singular und Plural','Großschreibung von Nomen'],
+ wasser:['Nominativ','Genitiv','Dativ','Akkusativ','Kasusfragen (Wer? Wessen? Wem? Wen?)','Dativ','Akkusativ','Nominativ','Deklination'],
+ elektro:['KöNiG-Regel','Bestimmte und unbestimmte Artikel','Possessivpronomen','Personalpronomen','Personalpronomen','Steigerung (Komparation)','Steigerung (Komparation)','Steigerung (Komparation)','Adjektive anpassen (KöNiG-Regel)'],
+ flug:['Präpositionen mit Akkusativ','Präpositionen mit Dativ','Präpositionen mit Genitiv','Wohin? (Akkusativ) oder Wo? (Dativ)','Wohin? (Akkusativ) oder Wo? (Dativ)','Arten von Präpositionen','Arten von Präpositionen','Arten von Präpositionen','Arten von Präpositionen','Präpositionen erkennen','Präpositionen erkennen'],
+ zeit:['Tempus: Präsens','Tempus: Präteritum','Tempus: Perfekt','Tempus: Plusquamperfekt','Tempus: Futur','Hilfsverben und Vollverben','Starke und schwache Verben','Partizip II','Person und Numerus','Infinitiv (Grundform)']};
+function topics(list){const m=new Map(),qm=S.qm||{};
+ list.forEach(i=>{const g=STAGES[i],r=qm[g.id];if(!r)return;
+  TAGS[g.id].forEach((t,j)=>{if(r[j]==null)return;const key=i+'|'+t;if(!m.has(key))m.set(key,{t,i,n:0,bad:[]});const o=m.get(key);o.n++;if(r[j]>0)o.bad.push(j)})});
+ return [...m.values()]}
+function report(list,title,full){const all=topics(list),weak=all.filter(o=>o.bad.length).sort((a,b)=>b.bad.length/b.n-a.bad.length/a.n||b.bad.length-a.bad.length),
+ strong=[...new Set(all.filter(o=>!o.bad.length).map(o=>o.t))];
+ const missing=full?STAGES.filter(g=>!(S.qm&&S.qm[g.id])).map(g=>g.name):[];
+ let h=`<div class="rep"><h3>${title}</h3>`;
+ if(!all.length)return h+'<p>Noch keine Daten – spiel eine Arena einmal ganz durch.</p></div>';
+ h+=weak.length?`<p>Hier hat es ${full?'beim letzten Durchgang ':''}noch nicht beim ersten Versuch geklappt. Mit „Üben“ spielst du genau diese Aufgaben noch einmal. Wenn du sie dann gleich beim ersten Versuch richtig hast, verschwindet das Thema von der Liste.</p>`+
+  weak.map(o=>{const g=STAGES[o.i],ok=o.n-o.bad.length;return `<div class="wk" style="--c:${g.c}"><span><b>${o.t}</b><small>${g.name} · ${ok} von ${o.n} beim ersten Versuch richtig</small><span class="meter"><i style="width:${ok/o.n*100}%"></i></span></span><button class="go" style="--c:${g.c}" data-a="train" data-i="${o.i}" data-only="${o.bad.join(',')}">Üben</button></div>`}).join('')
+  :`<p class="good">Alles beim ersten Versuch richtig – hier musst du nichts mehr üben, ${nm()}!</p>`;
+ if(full&&strong.length)h+=`<p style="margin-top:14px"><b>Das kannst du schon richtig gut:</b> ${strong.join(', ')}.</p>`;
+ if(missing.length)h+=`<p><small>Für ${missing.join(', ')} gibt es noch keine Auswertung. Spiel die Arena einmal ganz durch, dann erscheint sie hier.</small></p>`;
+ return h+'</div>'}
+function train(b){start(+b.dataset.i,b.dataset.only.split(',').map(Number))}
+function finishPractice(){const g=STAGES[R.i];S.qm=S.qm||{};S.qm[g.id]=S.qm[g.id]||{};Object.assign(S.qm[g.id],R.res);save();checkTro();
+ const all=done(S)===6;
+ $('quiz').innerHTML=`<div class="panel big pop" style="--c:${g.c};margin-top:24px"><h2>Training beendet!</h2>
+ <p>${R.mis===0?`Super, ${nm()}! Diesmal war alles beim ersten Versuch richtig.`:`Du hast ${R.mis} Fehler gemacht – bleib dran, ${nm()}!`} Du hast <b>${R.gain} KP</b> gesammelt.</p>
+ ${report([R.i],'Das solltest du in dieser Arena noch üben')}
+ <div class="acts" style="justify-content:center">${all?'<button class="back" data-a="final">Zum Trainingsbericht</button>':''}<button class="go" data-a="home">Zur Karte</button></div></div>`;
+ scrollTo({top:0})}
+
+/* ---------- Liga ---------- */
+function showFinal(){const ok=done(S)===6;
+ $('final').innerHTML=`<div class="qbar"><button class="back" data-a="home">← Zur Karte</button></div>
+ <div class="panel big pop"><h2>Die Liga</h2>
+ <p class="story">Vor dir liegt das große Tor zur Liga. Doch davor steht jemand, den du gut kennst – und hält dir einen Zettel hin:</p>
+ <div class="merke" style="text-align:left"><b>Das letzte Rätsel</b><br>Ich trete immer wieder gegen dich an.<br>Ich will stärker sein als du – und du stärker als ich.<br>Und trotzdem sind wir am Ende Freunde.<br><i>Ordne die Buchstaben deiner Orden – dann weißt du, wer ich bin!</i></div>
+ <div class="letters">${STAGES.map(g=>S.st[g.id]&&S.st[g.id].done?`<span class="lt">${g.letter}</span>`:'<span class="lt q">?</span>').join('')}</div>
+ ${S.solved?`<p style="font-size:20px"><b>Das Tor ist offen!</b> Das Lösungswort war <b>RIVALE</b>. Dein Rivale klopft dir auf die Schulter: „${nm()}, du bist jetzt Champion der Wortarten!“</p>`:
+ ok?`<form class="inrow" id="ff" style="max-width:520px;margin:0 auto"><input id="fv" autocomplete="off" aria-label="Lösungswort" placeholder="Lösungswort"><button class="go">Tor öffnen</button></form><div class="fb" id="ffb" role="status"></div>`:
+ '<p>Dir fehlen noch Orden. Gewinne zuerst alle sechs Arenen!</p>'}
+ ${ok?report(STAGES.map((_,i)=>i),'Dein Trainingsbericht',true):''}
+ </div>`;
+ show('final');
+}
+$('final').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='home')show('home');if(b.dataset.a==='train')train(b)});
+$('final').addEventListener('submit',e=>{e.preventDefault();const v=norm($('fv').value),f=$('ffb');
+ if(v===FINAL.word){S.solved=true;S.coins+=50;save();checkTro();showFinal()}
+ else{f.className='fb show bad';f.innerHTML='<b>Das Tor bleibt zu.</b> Tipp: So nennt man jemanden, der immer wieder gegen dich antritt. Das Wort hat sechs Buchstaben und beginnt mit R.'}});
+
+/* ---------- Karte ---------- */
+function go(i){if(i==='f'){if(done(S)===6)showFinal();return}i=+i;if(open(i))stageIntro(i)}
+$('map').addEventListener('click',e=>{const g=e.target.closest('.st');if(g)go(g.dataset.i)});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.i)}});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&!b.disabled)go(b.dataset.i)});
+let armed=0;
+$('rst').addEventListener('click',()=>{const b=$('rst');if(Date.now()-armed<4000){S=fresh();save();armed=0;b.textContent='Spielstand löschen';askName()}else{armed=Date.now();b.textContent='Wirklich löschen? Nochmal klicken';setTimeout(()=>{b.textContent='Spielstand löschen'},4000)}});
+new MutationObserver(()=>{if(!$('home').hidden)$('map').innerHTML=castle()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function askName(){$('nv').value=S.name||'';$('nfb').className='fb';show('name');$('nv').focus()}
+$('nf').addEventListener('submit',e=>{e.preventDefault();const v=$('nv').value.trim().replace(/\s+/g,' ');
+ if(v.length<2){const f=$('nfb');f.className='fb show bad';f.textContent='Dein Name braucht mindestens 2 Buchstaben.';return}
+ S.name=v;save();show('home')});
+$('hName').addEventListener('click',askName);
+if(S.name)renderHome();else askName();
+window.__wb={get R(){return R},get S(){return S},STAGES};
+}
+</script>
+</body>
+</html>
